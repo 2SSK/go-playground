@@ -1,6 +1,7 @@
-package common
+package counter
 
 import (
+	"io"
 	"unicode"
 	"unicode/utf8"
 )
@@ -12,7 +13,7 @@ type Stats struct {
 	Runes int
 }
 
-// Count runs all 4 counters and returns them in a Stats struct.
+// Count calculates line, word, byte and rune counts.
 func Count(data string) Stats {
 	return Stats{
 		Lines: CountLines(data),
@@ -47,10 +48,24 @@ func CountWords(data string) int {
 	for _, r := range data {
 		if unicode.IsSpace(r) {
 			inWord = false
-		} else if !inWord {
+			continue
+		}
+
+		if !inWord {
 			words++
 			inWord = true
 		}
 	}
+
 	return words
+}
+
+// ProcessReader reads all input and calculates its statistics.
+func ProcessReader(r io.Reader) (Stats, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return Stats{}, err
+	}
+
+	return Count(string(data)), nil
 }
